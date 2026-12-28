@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Finding You · 尋緣</title>
+<meta name="claude:search" content="A short 3D story game in the browser. You walk through a small snowy village in ancient China with temples, lanterns and plum trees, follow golden arrows to the last hall and meet someone there. Plays with keyboard and mouse or touch controls, in English and Chinese. Walking simulator, visual novel, winter to spring.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#8d99a8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500&display=swap">
+<style>
+:root{--ink:#f6efe2;--red:#a5202b;--gold:#e0b566;--deep:rgba(24,18,20,.78);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--serif:"Cormorant Garamond","Noto Serif SC","Songti SC","Source Han Serif SC","Palatino Linotype",Georgia,serif;--brush:"Ma Shan Zheng","Kaiti SC","STKaiti","KaiTi",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#8d99a8;color:var(--ink);font:600 20px/1.4 var(--serif);overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#fade{position:fixed;inset:0;background:#e9eef4;opacity:0;transition:opacity .5s;pointer-events:none}#fade.on{opacity:1}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#77869a,#c9d2dc 62%,#e9eef4);transition:opacity .9s;z-index:9;color:#231a1c}#load.off{opacity:0;pointer-events:none}#load h1{font:400 clamp(64px,17vmin,132px)/1 var(--brush);margin:0;color:var(--red)}#load p{margin:0;font-size:22px}#track{width:min(260px,60vw);height:3px;background:rgba(35,26,28,.2);margin-top:12px}#bar{height:100%;background:var(--red);transform:scaleX(0);transform-origin:0 0;transition:transform .3s}
+#dlg{position:fixed;left:50%;bottom:calc(26px + var(--sb));width:min(760px,calc(100% - 28px - var(--sl) - var(--sr)));transform:translate(-50%,18px);opacity:0;pointer-events:none;transition:.35s;padding:26px 34px 24px;background:var(--deep);border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);cursor:pointer;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}#dlg.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#who{position:absolute;top:-19px;left:26px;padding:4px 18px 5px;background:#4b5b4c;font-size:19px}#dlg[data-w=her] #who{background:var(--red)}
+#line{margin:0;font-size:clamp(22px,2.6vw,28px);line-height:1.35;min-height:2.7em;text-wrap:pretty}#rest{opacity:0}:lang(zh) #line{line-height:1.55;font-weight:500;font-size:clamp(20px,2.4vw,26px);min-height:3.1em}
+#nx{position:absolute;right:24px;bottom:9px;font-size:15px;color:var(--gold);opacity:0;transition:opacity .2s}#dlg.ready #nx{opacity:1;animation:bob 1.3s infinite}@keyframes bob{50%{transform:translateY(3px)}}
+#pauseB{position:fixed;top:calc(16px + var(--st));right:calc(16px + var(--sr));width:50px;height:50px;background:var(--deep);border-radius:50%;display:flex;gap:6px;align-items:center;justify-content:center;border:1px solid rgba(224,181,102,.55)}#pauseB i{width:4px;height:17px;background:var(--ink)}
+#goal,#hint{position:fixed;left:50%;transform:translate(-50%,-8px);opacity:0;transition:.7s;pointer-events:none;text-align:center;text-shadow:0 1px 8px rgba(20,24,34,.75);width:max-content;max-width:calc(100% - 150px)}#goal{top:calc(20px + var(--st));font-size:24px}#hint{bottom:calc(34px + var(--sb));font-size:19px;max-width:92%}#goal.on,#hint.on{opacity:1;transform:translate(-50%,0)}.touch #hint{bottom:auto;top:calc(58px + var(--st))}
+#pad,#runB{display:none}.touch.walk #pad{display:block}.touch.walk #runB{display:grid}
+#pad{position:fixed;left:calc(20px + var(--sl));bottom:calc(26px + var(--sb));width:158px;height:158px;border-radius:50%;background:rgba(24,18,20,.42);border:1px solid rgba(224,181,102,.5);touch-action:none}#pad svg{position:absolute;inset:0;width:100%;height:100%}#pad path{fill:rgba(246,239,226,.72)}#pad path.on{fill:var(--gold)}#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(246,239,226,.26);border:1px solid rgba(246,239,226,.55)}
+#runB{position:fixed;right:calc(24px + var(--sr));bottom:calc(52px + var(--sb));width:82px;height:82px;border-radius:50%;place-items:center;background:rgba(24,18,20,.42);border:1px solid rgba(224,181,102,.5);font-size:20px;touch-action:none}#runB[aria-pressed=true]{background:var(--red)}
+#menu,#end{position:fixed;inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;transition:.3s;z-index:5;padding:16px;overflow:auto;touch-action:pan-y}#menu.on,#end.on{opacity:1;visibility:visible}#menu{background:rgba(20,16,20,.55)}
+#sheet{width:min(430px,100%);background:#f1ead9;color:#2a1d1e;padding:26px 30px 28px;border-top:6px solid var(--red)}#sheet h2{font:600 38px/1.1 var(--serif);margin:0 0 14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(42,29,30,.18)}.seg{display:flex;border:1px solid #2a1d1e}.seg button{min-width:86px;min-height:44px;padding:0 12px}.seg button[aria-pressed=true]{background:#2a1d1e;color:#f1ead9}
+.act{display:flex;gap:12px;margin-top:20px}.act button{flex:1;min-height:52px;font-size:21px;border:1px solid #2a1d1e}.act .pri{background:var(--red);border-color:var(--red);color:#fff}
+#end{transition:1.4s;place-items:end center;padding-bottom:calc(7vh + var(--sb));background:linear-gradient(transparent 40%,rgba(30,20,16,.62));text-align:center}#end h2{font:600 clamp(48px,9vmin,84px)/1 var(--serif);margin:0;text-shadow:0 2px 18px rgba(40,20,10,.5)}:lang(zh) #end h2{font:400 clamp(72px,14vmin,120px)/1 var(--brush)}#end p{margin:10px 0 0;font-size:24px}#end .act{width:min(430px,92vw)}#end .act button{border-color:var(--ink);background:rgba(24,18,20,.35)}#end .act .pri{background:var(--red);border-color:var(--red)}
+@media(max-height:460px){#dlg{bottom:calc(12px + var(--sb));padding:20px 26px 14px}#line,:lang(zh) #line{font-size:20px;min-height:1.6em}#pad{width:136px;height:136px;bottom:calc(14px + var(--sb))}#runB{bottom:calc(26px + var(--sb))}#sheet{padding:14px 24px 16px}#sheet h2{font-size:28px;margin-bottom:4px}.row{padding:4px 0}.act{margin-top:10px}#goal{font-size:20px}#hint{font-size:16px}}
+@media(max-width:420px){.seg button{min-width:72px;padding:0 8px}#sheet{padding:22px 20px}}
+@media(prefers-reduced-motion:reduce){#dlg.ready #nx{animation:none}}
+</style></head><body>
+<canvas id="c" aria-label="3D game"></canvas>
+<div id="goal" data-t="goal"></div><div id="hint"></div>
+<button id="pauseB" aria-label="Pause"><i></i><i></i></button>
+<div id="pad" aria-hidden="true"><svg viewBox="0 0 158 158"><path id="pu" d="M79 13l13 17H66z"/><path id="pd" d="M79 145l13-17H66z"/><path id="pl" d="M13 79l17-13v26z"/><path id="pr" d="M145 79l-17-13v26z"/></svg><div id="knob"></div></div>
+<button id="runB" aria-pressed="false" data-t="run"></button>
+<div id="dlg" role="dialog" aria-live="polite"><div id="who"></div><p id="line"><span id="say"></span><span id="rest" aria-hidden="true"></span></p><div id="nx" data-t="next"></div></div>
+<div id="fade"></div>
+<div id="end"><div><h2 data-t="end"></h2><p data-t="endsub"></p><div class="act"><button id="again" data-t="again"></button><button id="stay" class="pri" data-t="stay"></button></div></div></div>
+<div id="menu"><div id="sheet"><h2 data-t="paused"></h2>
+<div class="row"><span data-t="lang"></span><div class="seg"><button data-lang="en">English</button><button data-lang="zh">中文</button></div></div>
+<div class="row"><span data-t="sound"></span><div class="seg"><button data-snd="1" data-t="on"></button><button data-snd="0" data-t="off"></button></div></div>
+<div class="row"><span data-t="gfx"></span><div class="seg"><button data-gfx="high" data-t="high"></button><button data-gfx="low" data-t="low"></button></div></div>
+<div class="act"><button id="restart" data-t="restart"></button><button id="resume" class="pri" data-t="resume"></button></div></div></div>
+<div id="load"><h1 lang="zh">尋緣</h1><p id="loadT" data-t="load"></p><div id="track"><div id="bar"></div></div></div>
+<script src="game.js"></script>
+</body></html>
